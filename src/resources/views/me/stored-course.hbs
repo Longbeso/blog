@@ -1,0 +1,175 @@
+<form name="container-form" class="mt-4" method="POST" action="/courses/handle-form-actions">
+  <h2>Khóa học của tôi</h2>
+  <a href="/me/trash/courses">thùng rác ({{deletedCount}})</a>
+
+  <div class="mt-4 d-flex align-items-center">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" value="" id="checkboxAll">
+      <label class="form-check-label" for="checkboxAll">
+        chọn tất cả 
+      </label>
+    </div>
+ 
+    <select class="form-select form-control-sm" aria-label="Default select example" name="action" required>
+      <option value="">Chọn hành động</option>
+      <option value="delete">xóa</option>
+    </select>
+
+    <button class="btn btn-primary btn-sm btn-check-all-submit disabled">thực hiện</button>
+  </div>
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col" colspan="2">STT</th>
+        <th scope="col">Tên khóa học <a href="?_sort&column=name">sắp xếp</a></th>
+        <th scope="col">Mô tả</th>
+        <th scope="col">Trình độ</th>
+        <th scope="col"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each Courses}}
+        <tr>
+          <td>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="courseIds[]" value="{{this._id}}" >
+            </div>
+          </td>
+          {{! sum + đối số 1 + đối số 2 }}
+          <th scope="row">{{sum @index 1}}</th>
+          <td>{{this.name}}</td>
+          <td>{{this.description}}</td>
+          <td>{{this.level}}</td>
+          <td>
+            <a
+              href="/courses/{{this._id}}/edit"
+              class="btn btn-outline-info"
+            >Sửa</a>
+            <a
+              href="/courese/{{this._id}}/delete"
+              class="btn btn-outline-info"
+              data-bs-toggle="modal"
+              data-bs-target="#delete-course-modal"
+              data-bs-id="{{this._id}}"
+            >Xóa</a>
+          </td>
+        </tr>
+        {{else}}
+        <tr>
+          <td colspan="5" class="text-center">
+            Bạn chưa đăng khóa học nào
+            <a href="/stored/courses"> Đăng khóa học tại đây</a>
+          </td>
+        </tr>
+      {{/each}}
+
+    </tbody>
+  </table>
+</form>
+
+{{! modal bootstrap xây dựng sẵn }}
+<div
+  class="modal fade"
+  id="delete-course-modal"
+  tabindex="-1"
+  aria-labelledby="exampleModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Xóa khóa học</h1>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        xác nhận xóa khóa học
+      </div>
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          data-bs-dismiss="modal"
+        >Close</button>
+        <button
+          type="button"
+          id="btn-delete-course"
+          class="btn btn-danger"
+        >Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{! delete hidden form }}
+
+<form id="delete-course-form" method="POST"></form>
+
+{{! lấy id  }}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const deleteCourseModal = document.getElementById("delete-course-modal");
+    const deleteForm = document.getElementById("delete-course-form");
+    let checkboxAll = document.querySelector("#checkboxAll");
+    let courseItemCheckbox = document.querySelectorAll('input[name="courseIds[]"]');
+    let id;
+    let checkAllSubmitBtn = document.querySelector('.btn-check-all-submit');
+    let containerForm = document.forms['container-form'];
+    deleteCourseModal.addEventListener("show.bs.modal", function (event) {
+      const button = event.relatedTarget;
+      id = button.getAttribute("data-bs-id");
+    });
+
+    const btnDeleteCourse = document.getElementById("btn-delete-course");
+
+    btnDeleteCourse.addEventListener("click", function () {
+      deleteForm.action = "/courses/" + id + "?_method=DELETE";
+      deleteForm.submit();
+      
+    });
+
+    // checkbox all change
+    // check all thì duyệt mảng con rồi set cho checked
+    checkboxAll.addEventListener('change', function(e){
+      let isChecked = e.target.checked;
+      courseItemCheckbox.forEach(function(check){
+        check.checked = isChecked;
+      })
+      renderCheckAllSubmitBtn();
+    })
+
+    // checkbox change
+    courseItemCheckbox.forEach(function(check){
+      check.addEventListener("change", function(e){
+        let isChecked = courseItemCheckbox.length === document.querySelectorAll('input[name="courseIds[]"]:checked').length;
+        checkboxAll.checked = isChecked;
+        renderCheckAllSubmitBtn();
+      })
+      
+    })
+
+    // check all submit button
+    checkAllSubmitBtn.addEventListener("submit", function(e){
+      let isSubmittable = checkAllSubmitBtn.classList.contains("disabled");
+      if(isSubmittable){
+        e.preventDefault();
+      } 
+    })
+
+
+
+    // thay đổi nút thực hiện thành enable
+    function renderCheckAllSubmitBtn(){
+      let checkedCount = document.querySelectorAll('input[name="courseIds[]"]:checked').length;
+      if(checkedCount > 0){
+        checkAllSubmitBtn.classList.remove("disabled");
+      } else {
+        checkAllSubmitBtn.classList.add("disabled");
+      }
+    }
+  });
+</script>

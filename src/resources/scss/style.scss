@@ -1,0 +1,15 @@
+@use "variable" as myVar;
+$primary-color: #3498db;
+
+.search {
+  color: red;
+}
+
+form {
+  display: flex;
+  justify-content: space-around;
+}
+
+.card-item {
+  margin-bottom: 16px;
+}

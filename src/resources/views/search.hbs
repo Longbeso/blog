@@ -1,0 +1,21 @@
+<h1>this is search page</h1>
+{{! action means where is submit nếu không nhập thì nó sẽ ở trang hiện tại và thêm quey paramater}}
+<form method="post">
+  <div class="form-group">
+    <label for="search-input">Name</label>
+    <input type="text" name="fullName" />
+
+  </div>
+  <div class="form-group">
+    <label for="search-input">Giới tính</label>
+    <select name="gender">
+      <option value="">chọn giới tinh</option>
+      <option value="male">nam</option>
+      <option value="female">nữ</option>
+      <option value="other">other</option>
+    </select>
+  </div>
+  <button type="submit" class="search">tìm kiếm</button>
+
+  <h1>{{test}}</h1>
+</form>

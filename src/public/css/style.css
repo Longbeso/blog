@@ -1,0 +1,14 @@
+.search {
+  color: red;
+}
+
+form {
+  display: flex;
+  justify-content: space-around;
+}
+
+.card-item {
+  margin-bottom: 16px;
+}
+
+/*# sourceMappingURL=style.css.map */
